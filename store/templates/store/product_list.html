@@ -1,0 +1,30 @@
+{% extends 'store/base.html' %}
+
+{% block title %}Каталог товаров{% endblock %}
+
+{% block content %}
+<h2>Каталог товаров</h2>
+
+<div class="products">
+    {% for product in products %}
+    <div class="product-card">
+        {% if product.image %}
+        <img src="{{ product.image.url }}" alt="{{ product.name }}">
+        {% else %}
+        <img src="/static/no-image.jpg" alt="No image" style="background: #eee;">
+        {% endif %}
+        
+        <h3>{{ product.name }}</h3>
+        <p><strong>Цена: {{ product.price }} руб.</strong></p>
+        <p>{{ product.description|truncatewords:10 }}</p>
+        
+        <div style="display: flex; gap: 10px; margin-top: 10px;">
+            <a href="{% url 'product_detail' product.id %}" class="btn">Подробнее</a>
+            <a href="{% url 'add_to_cart' product.id %}" class="btn" style="background-color: #27ae60;">В корзину</a>
+        </div>
+    </div>
+    {% empty %}
+    <p>Товаров пока нет в наличии.</p>
+    {% endfor %}
+</div>
+{% endblock %}

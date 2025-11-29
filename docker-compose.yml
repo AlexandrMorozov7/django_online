@@ -1,0 +1,31 @@
+
+
+services:
+  # Сервис базы данных PostgreSQL
+  db:
+    image: postgres:13  # Используем образ PostgreSQL 13 версии
+    volumes:
+      - postgres_data:/var/lib/postgresql/data  # Сохраняем данные базы
+    environment:
+      - POSTGRES_DB=myshopdb      # Имя базы данных
+      - POSTGRES_USER=myshopuser  # Имя пользователя
+      - POSTGRES_PASSWORD=myshoppassword  # Пароль
+    ports:
+      - "5432:5432"  # Открываем порт для подключения
+
+  # Сервис нашего Django-приложения
+  web:
+    build: .  # Собираем образ из Dockerfile в текущей папке
+    command: python manage.py runserver 0.0.0.0:8000  # Команда запуска
+    volumes:
+      - .:/code  # Синхронизируем локальную папку с папкой в контейнере
+    ports:
+      - "8000:8000"  # Открываем порт для веб-сервера
+    depends_on:
+      - db  # Зависит от базы данных (запускается после неё)
+    environment:
+      - DATABASE_URL=postgres://myshopuser:myshoppassword@db:5432/myshopdb
+
+# Объявляем том для хранения данных базы
+volumes:
+  postgres_data:
